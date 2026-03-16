@@ -35,8 +35,32 @@ float RoutePlanner::CalculateHValue(RouteModel::Node const *node) {
 // - Use CalculateHValue below to implement the h-Value calculation.
 // - For each node in current_node.neighbors, add the neighbor to open_list and set the node's visited attribute to true.
 
-void RoutePlanner::AddNeighbors(RouteModel::Node *current_node) {
+void RoutePlanner::AddNeighbors(RouteModel::Node *current_node) 
+{
+    //current_node->neighbors = FindNeighbors
+    current_node->FindNeighbors();
 
+    for (RouteModel::Node *neighbor: current_node->neighbors)
+    {
+        if (!neighbor->visited) 
+        {
+            // for each node: set parent
+            neighbor->parent = current_node;
+
+            // for each node: set h_value
+            neighbor->h_value = CalculateHValue(neighbor);
+            // N->CalculateGValue(&N); ???
+
+            // for each node: set g_value
+            neighbor->g_value = current_node->g_value + current_node->distance(*neighbor);
+
+            // For each node in current_node.neighbors, 
+            // add the neighbor to open_list and 
+            // set the node's visited attribute to true.
+            open_list.push_back(neighbor);
+            neighbor->visited = true;
+        }
+    }
 }
 
 
