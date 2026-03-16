@@ -71,8 +71,17 @@ void RoutePlanner::AddNeighbors(RouteModel::Node *current_node)
 // - Remove that node from the open_list.
 // - Return the pointer.
 
-RouteModel::Node *RoutePlanner::NextNode() {
+RouteModel::Node *RoutePlanner::NextNode() 
+{
+    // Sort so the LOWEST f-value is at the BACK
+    std::sort(open_list.begin(), open_list.end(), [](const auto *a, const auto *b) {
+        return (a->g_value + a->h_value) > (b->g_value + b->h_value);
+    });
 
+    RouteModel::Node *lowest_f_node = open_list.back();
+    open_list.pop_back();
+
+    return lowest_f_node;
 }
 
 
