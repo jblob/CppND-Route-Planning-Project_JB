@@ -93,13 +93,29 @@ RouteModel::Node *RoutePlanner::NextNode()
 // - The returned vector should be in the correct order: the start node should be the first element
 //   of the vector, the end node should be the last element.
 
-std::vector<RouteModel::Node> RoutePlanner::ConstructFinalPath(RouteModel::Node *current_node) {
+std::vector<RouteModel::Node> RoutePlanner::ConstructFinalPath(RouteModel::Node *current_node) 
+{
     // Create path_found vector
     distance = 0.0f;
     std::vector<RouteModel::Node> path_found;
+    // Follow the chain of parents to construct the path
+    while (current_node != nullptr) 
+    {
+        // Add the current node to the path
+        path_found.push_back(*current_node);
 
-    // TODO: Implement your solution here.
+        // If the parent exists, calculate the distance to the parent
+        if (current_node->parent != nullptr) 
+        {
+            distance += current_node->distance(*(current_node->parent));
+        }
 
+        // Move to the parent node
+        current_node = current_node->parent;
+    }
+
+    // Reverse the path to ensure it goes from start_node to end_node
+    std::reverse(path_found.begin(), path_found.end());
     distance *= m_Model.MetricScale(); // Multiply the distance by the scale of the map to get meters.
     return path_found;
 
