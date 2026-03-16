@@ -129,9 +129,35 @@ std::vector<RouteModel::Node> RoutePlanner::ConstructFinalPath(RouteModel::Node 
 // - When the search has reached the end_node, use the ConstructFinalPath method to return the final path that was found.
 // - Store the final path in the m_Model.path attribute before the method exits. This path will then be displayed on the map tile.
 
-void RoutePlanner::AStarSearch() {
+void RoutePlanner::AStarSearch() 
+{
     RouteModel::Node *current_node = nullptr;
 
     // TODO: Implement your solution here.
+    // Initialize the start node
+    start_node->visited = true;
+    start_node->g_value = 0.0f;
+    start_node->h_value = CalculateHValue(start_node);
+    open_list.push_back(start_node);
+
+    //RouteModel::Node *current_node = nullptr;
+
+    // Search loop
+    while (!open_list.empty()) 
+    {
+        // Get the next node with the smallest f value
+        current_node = NextNode();
+
+        // Check if we have reached the end node
+        if (current_node == end_node) 
+        {
+            // Construct the final path and store it in m_Model.path
+            m_Model.path = ConstructFinalPath(current_node);
+            return; // Exit the function
+        }
+
+        // Expand the current node
+        AddNeighbors(current_node);
+    }
 
 }
